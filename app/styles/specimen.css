@@ -79,6 +79,62 @@ a { color: inherit; text-decoration: underline; text-underline-offset: .2em; tex
   .hearth h1 { color: var(--ember); } .hint { display: none; }
 }
 
+/* ---------- editorial grid ---------- */
+.sec { padding: clamp(4rem, 9vw, 7rem) var(--gutter); display: grid; gap: 1.5rem 4rem; }
+@media (min-width: 64rem) {
+  .sec { grid-template-columns: minmax(16rem, 1fr) minmax(0, 2.4fr); }
+  .sec > header { position: sticky; top: calc(var(--hdr) + 2rem); align-self: start; }
+}
+.sec h2 {
+  font-family: var(--serif); font-weight: normal; font-variation-settings: "wght" 500, "opsz" 72, "SOFT" 30;
+  font-size: clamp(2.25rem, 4.5vw, 3.75rem); line-height: 1; letter-spacing: -.01em; margin: 0 0 .75rem; text-wrap: balance;
+}
+.sec .sub { color: var(--cinder); margin: 0; max-width: 34ch; text-wrap: pretty; }
+.body { min-width: 0; }
+#specimen:focus { outline: none; }
+
+/* ---------- tester ---------- */
+.tester { container-type: inline-size; }
+.tester-grid { display: grid; gap: 2rem; }
+@container (min-width: 46rem) { .tester-grid { grid-template-columns: 1fr 17rem; align-items: start; } }
+.field label { display: block; font-weight: 600; margin-bottom: .5rem; }
+.tester textarea {
+  display: block; width: 100%; resize: none; overflow: hidden; border: 0; border-bottom: 2px solid var(--soot);
+  background: transparent; color: var(--soot); padding: .1em 0 .2em; overflow-wrap: anywhere;
+  font-family: var(--serif); font-size: clamp(2.25rem, 8cqi, 5.5rem); line-height: 1.08;
+  font-variation-settings: "wght" var(--wght), "opsz" var(--opsz), "SOFT" var(--soft), "WONK" var(--wonk);
+  transition: --wght .35s, --soft .35s, --opsz .35s;
+  field-sizing: content; min-height: 1lh;
+}
+@supports not (field-sizing: content) { .tester textarea { overflow: auto; } }
+@media (prefers-reduced-motion: reduce) { .tester textarea { transition: none; } }
+.tester:has(#w100:checked) textarea { --wght: 100; }
+.tester:has(#w300:checked) textarea { --wght: 300; }
+.tester:has(#w400:checked) textarea { --wght: 400; }
+.tester:has(#w600:checked) textarea { --wght: 600; }
+.tester:has(#w900:checked) textarea { --wght: 900; }
+.tester:has(#wonk:checked) textarea { --wonk: 1; }
+
+fieldset { border: 0; margin: 0 0 1.5rem; padding: 0; min-width: 0; }
+legend { font-weight: 600; margin-bottom: .5rem; padding: 0; }
+.presets { display: flex; flex-wrap: wrap; gap: .4rem; }
+.presets input, .glyphs input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.presets label { display: inline-block; padding: .35rem .8rem; border: 1px solid var(--cinder); border-radius: 999px; cursor: pointer; font-family: var(--serif); font-size: 1.05rem; }
+.presets label span { font-family: var(--ui); font-size: .8125rem; color: var(--cinder); margin-left: .35rem; font-variant-numeric: tabular-nums; }
+.presets input:checked + label { background: var(--soot); color: var(--ash); border-color: var(--soot); }
+.presets input:checked + label span { color: inherit; }
+.presets input:focus-visible + label, .glyphs input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+#w100 + label { font-variation-settings: "wght" 100; } #w300 + label { font-variation-settings: "wght" 300; }
+#w400 + label { font-variation-settings: "wght" 400; } #w600 + label { font-variation-settings: "wght" 600; }
+#w900 + label { font-variation-settings: "wght" 900; }
+.sliders[hidden] { display: none; }
+.slider { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; margin-bottom: 1rem; }
+.slider label { font-weight: 600; }
+.slider output { font-variant-numeric: tabular-nums; color: var(--cinder); }
+.slider input { grid-column: 1 / -1; accent-color: var(--ember-ink); width: 100%; }
+.check { display: flex; gap: .5rem; align-items: center; }
+.check input { accent-color: var(--ember-ink); width: 1.1rem; height: 1.1rem; }
+
 /* ---------- footer ---------- */
 .foot-site { padding: 2rem var(--gutter) 3rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; color: var(--cinder); font-size: .9375rem; }
 .foot-site p { margin: 0; flex: 1 1 auto; }
