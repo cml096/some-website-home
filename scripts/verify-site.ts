@@ -5,6 +5,13 @@ type Check = { path: string; status: number; lang?: string; contains?: string; l
 const CHECKS: Check[] = [
   { path: "/", status: 200, lang: "en" },
   { path: "/es", status: 200, lang: "es" },
+  { path: "/no-existe-xyz", status: 404, lang: "en", contains: "Page not found" },
+  { path: "/es/no-existe-xyz", status: 404, lang: "es", contains: "Página no encontrada" },
+  { path: "/es/otra/ruta/profunda", status: 404, lang: "es", contains: "Página no encontrada" },
+  { path: "/ES", status: 404, lang: "en", contains: "Page not found" },
+  { path: "/http-404", status: 404, lang: "en", contains: "Page not found" },
+  { path: "/es/http-404", status: 404, lang: "es", contains: "Página no encontrada" },
+  { path: "/es/", status: 308, location: "/es" },
 ];
 
 const base = process.argv[2] ?? "http://localhost:3000";
@@ -21,6 +28,7 @@ for (const c of CHECKS) {
   if (c.location) {
     const loc = res.headers.get("location") ?? "";
     if (!loc.endsWith(c.location)) fail(c.path, `location ${loc}, expected …${c.location}`);
+    console.log(`${failures ? "·" : "✓"} ${c.path} ${res.status} → ${loc}`);
     continue;
   }
   const csp = res.headers.get("content-security-policy") ?? "";
@@ -32,7 +40,7 @@ for (const c of CHECKS) {
   if (c.contains && !html.includes(c.contains)) fail(c.path, `body lacks "${c.contains}"`);
   const missing = extractInlineScripts(html).map(hashScript).filter((h) => !csp.includes(`'${h}'`));
   if (missing.length) fail(c.path, `${missing.length} inline script(s) not in CSP: ${missing.join(" ")}`);
-  if (!failures) console.log(`✓ ${c.path} ${res.status} lang=${lang} inline=${extractInlineScripts(html).length}`);
+  console.log(`${failures ? "·" : "✓"} ${c.path} ${res.status} lang=${lang} inline=${extractInlineScripts(html).length}`);
 }
 
 if (failures) {
