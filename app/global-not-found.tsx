@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { NotFound } from "@/components/NotFound";
 import { en } from "@/content/en";
+import { brasa } from "@/lib/fonts";
 
 /**
  * Fallback for unmatched URLs the proxy does not see (Vercel matches proxy paths
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: en.notFound.title, robots: { index: f
 
 export default function GlobalNotFound() {
   return (
-    <html lang="en">
+    <html lang="en" className={brasa.variable}>
       <body>
         <NotFound dict={en.notFound} locale="en" />
       </body>

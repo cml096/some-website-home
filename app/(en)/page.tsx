@@ -1,3 +1,5 @@
+import { Specimen } from "@/components/Specimen";
+
 export default function Home() {
-  return <h1>Brasa</h1>;
+  return <Specimen locale="en" />;
 }
