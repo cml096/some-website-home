@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { NotFound } from "@/components/NotFound";
+import { es } from "@/content/es";
 
-export const metadata: Metadata = { title: "Página no encontrada", robots: { index: false, follow: true } };
+export const metadata: Metadata = { title: es.notFound.title, robots: { index: false, follow: true } };
 
 export default function SpanishNotFoundPage() {
-  return <NotFound copy={{ title: "Página no encontrada", body: "No hay nada en esta dirección.", home: "Volver al specimen", homeHref: "/es" }} />;
+  return <NotFound dict={es.notFound} locale="es" />;
 }

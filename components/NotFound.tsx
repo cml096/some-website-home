@@ -1,12 +1,13 @@
-type NotFoundCopy = { title: string; body: string; home: string; homeHref: "/" | "/es" };
+import type { Dictionary } from "@/content/types";
+import { localePath, type Locale } from "@/lib/i18n";
 
-export function NotFound({ copy }: { copy: NotFoundCopy }) {
+export function NotFound({ dict, locale }: { dict: Dictionary["notFound"]; locale: Locale }) {
   return (
     <main id="main">
-      <h1>{copy.title}</h1>
-      <p>{copy.body}</p>
+      <h1>{dict.title}</h1>
+      <p>{dict.body}</p>
       <p>
-        <a href={copy.homeHref}>{copy.home}</a>
+        <a href={localePath(locale)}>{dict.home}</a>
       </p>
     </main>
   );
