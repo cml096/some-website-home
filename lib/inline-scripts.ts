@@ -1,0 +1,13 @@
+import { createHash } from "node:crypto";
+
+const INLINE_SCRIPT = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
+
+/** Bodies of every `<script>` without `src`, exactly as they appear in the HTML. */
+export function extractInlineScripts(html: string): string[] {
+  return Array.from(html.matchAll(INLINE_SCRIPT), (m) => m[1]);
+}
+
+/** CSP hash source (`sha256-<base64>`) for an inline script body. */
+export function hashScript(body: string): string {
+  return `sha256-${createHash("sha256").update(body, "utf8").digest("base64")}`;
+}
