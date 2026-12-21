@@ -44,3 +44,16 @@ describe("weight presets", () => {
     expect(applyPreset({ name: "w", checked: true, value: "300" }, null)).toBe(300);
   });
 });
+
+describe("wonky letters", () => {
+  it("write --wonk onto the sample, so the checkbox works without :has()", async () => {
+    const { applyWonk } = await import("@/lib/tester");
+    const props = new Map<string, string>();
+    const target = { style: { setProperty: (k: string, v: string) => void props.set(k, v) } };
+    expect(applyWonk({ id: "wonk", checked: true }, target)).toBe(true);
+    expect(props.get("--wonk")).toBe("1");
+    applyWonk({ id: "wonk", checked: false }, target);
+    expect(props.get("--wonk")).toBe("0");
+    expect(applyWonk({ id: "other", checked: true }, target)).toBe(false);
+  });
+});

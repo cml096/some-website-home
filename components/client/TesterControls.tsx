@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/content/types";
-import { applyPreset } from "@/lib/tester";
+import { applyPreset, applyWonk } from "@/lib/tester";
 
 type Axis = "wght" | "opsz" | "soft";
 const AXES: { axis: Axis; min: number; max: number }[] = [
@@ -20,7 +20,10 @@ export function TesterControls({ dict, targetId }: { dict: Dictionary["tester"][
   // A weight preset wins over the slider: write its weight and move the slider to it.
   useEffect(() => {
     const onChange = (event: Event) => {
-      const weight = applyPreset(event.target as HTMLInputElement, document.getElementById(targetId));
+      const input = event.target as HTMLInputElement;
+      const target = document.getElementById(targetId);
+      if (applyWonk(input, target)) return;
+      const weight = applyPreset(input, target);
       if (weight !== null) setValues((v) => ({ ...v, wght: weight }));
     };
     document.addEventListener("change", onChange);
