@@ -30,13 +30,12 @@ process.env.BRASA_BUILD_ID = id;
 console.log(`[build] build id ${id} (from ${source}), shared by both passes`);
 
 rmSync("csp-hashes.json", { force: true });
-rmSync(".vercel/output", { recursive: true, force: true }); // stale local `vercel build` output would add stale hashes
 nextBuild("pass 1 (collect inline scripts)");
 const first = writeHashes();
 if (first.files === 0) {
   console.error("[csp] no prerendered HTML found after pass 1; refusing to ship a CSP without hashes");
   const { execSync: sh } = await import("node:child_process");
-  console.error(sh("ls -R .next/server/app 2>&1 | head -60; ls /vercel/output 2>&1 | head", { shell: "/bin/sh" }).toString());
+  console.error(sh("ls -R .next/server 2>&1 | head -80", { shell: "/bin/sh" }).toString());
   process.exit(1);
 }
 
