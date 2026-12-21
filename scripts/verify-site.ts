@@ -39,6 +39,10 @@ for (const c of CHECKS) {
   const lang = html.match(/<html[^>]*\blang="([^"]+)"/)?.[1];
   if (c.lang && lang !== c.lang) fail(c.path, `lang="${lang}", expected "${c.lang}"`);
   if (c.contains && !html.includes(c.contains)) fail(c.path, `body lacks "${c.contains}"`);
+  const canonical = /<link rel="canonical"/.test(html);
+  if (c.status === 200 && !canonical) fail(c.path, "missing canonical");
+  if (c.status === 404 && canonical) fail(c.path, "404 page carries a canonical");
+  if (c.status === 404 && !/<meta name="robots" content="noindex/.test(html)) fail(c.path, "404 page lacks noindex");
   const missing = extractInlineScripts(html).map(hashScript).filter((h) => !csp.includes(`'${h}'`));
   if (missing.length) fail(c.path, `${missing.length} inline script(s) not in CSP: ${missing.join(" ")}`);
   console.log(`${failures ? "·" : "✓"} ${c.path} ${res.status} lang=${lang} inline=${extractInlineScripts(html).length}`);
