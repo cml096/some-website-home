@@ -20,3 +20,11 @@ curl -fsSL "$BASE/OFL.txt" -o app/fonts/OFL.txt
   --output-file=app/fonts/brasa.woff2
 
 ls -l app/fonts/brasa.woff2
+
+# Static instance for generated images (next/og reads TTF, not variable woff2):
+# wght 900, opsz 144, SOFT 0, WONK 0, Basic Latin + Latin-1 only.
+"$WORK/bin/fonttools" varLib.instancer "$WORK/Fraunces.ttf" wght=900 opsz=144 SOFT=0 WONK=0 \
+  --output "$WORK/Fraunces-900.ttf"
+"$WORK/bin/pyftsubset" "$WORK/Fraunces-900.ttf" \
+  --unicodes="U+0020-007E,U+00A0-00FF,U+2014" --output-file=assets/brasa-og-900.ttf
+ls -l assets/brasa-og-900.ttf
