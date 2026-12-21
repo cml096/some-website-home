@@ -20,3 +20,26 @@ describe("checkCoverage", () => {
     expect(checkCoverage({ files: 2, shipped: ["sha256-A"], allowed: ["sha256-A"] })).toEqual({ ok: true });
   });
 });
+
+describe("cspHashesFromRoutesManifest", () => {
+  it("reads the sha256 sources from every CSP header in the manifest", async () => {
+    const { cspHashesFromRoutesManifest } = await import("@/lib/inline-scripts");
+    const manifest = {
+      headers: [
+        {
+          source: "/:path*",
+          headers: [
+            { key: "Content-Security-Policy", value: "script-src 'self' 'sha256-A' 'sha256-B'; style-src 'self'" },
+            { key: "X-Content-Type-Options", value: "nosniff" },
+          ],
+        },
+      ],
+    };
+    expect(cspHashesFromRoutesManifest(manifest)).toEqual(["sha256-A", "sha256-B"]);
+  });
+
+  it("returns an empty list when no CSP header exists", async () => {
+    const { cspHashesFromRoutesManifest } = await import("@/lib/inline-scripts");
+    expect(cspHashesFromRoutesManifest({ headers: [] })).toEqual([]);
+  });
+});

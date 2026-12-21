@@ -20,3 +20,14 @@ export function checkCoverage({ files, shipped, allowed }: { files: number; ship
   const missing = shipped.filter((h) => !allowed.includes(h));
   return missing.length ? { ok: false, reason: `inline scripts not in the CSP header: ${missing.join(" ")}` } : { ok: true };
 }
+
+type RoutesManifest = { headers: { source: string; headers: { key: string; value: string }[] }[] };
+
+/** Unique sha256 sources Next actually baked into the CSP headers of `.next/routes-manifest.json`. */
+export function cspHashesFromRoutesManifest(manifest: RoutesManifest): string[] {
+  const values = manifest.headers.flatMap((r) =>
+    r.headers.filter((h) => h.key.toLowerCase() === "content-security-policy").map((h) => h.value),
+  );
+  const hashes = values.flatMap((v) => Array.from(v.matchAll(/'(sha256-[^']+)'/g), (m) => m[1]));
+  return [...new Set(hashes)];
+}

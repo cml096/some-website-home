@@ -1,7 +1,7 @@
 import { execSync, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFileSync, rmSync } from "node:fs";
-import { checkCoverage } from "../lib/inline-scripts.ts";
+import { checkCoverage, cspHashesFromRoutesManifest } from "../lib/inline-scripts.ts";
 import { collectHashes, writeHashes } from "./hash-inline.ts";
 
 /** Generated once per run; both passes inherit it through the environment. */
@@ -49,4 +49,10 @@ if (!coverage.ok) {
   console.error(`[csp] ${coverage.reason}`);
   process.exit(1);
 }
+const baked = cspHashesFromRoutesManifest(JSON.parse(readFileSync(".next/routes-manifest.json", "utf8")));
+if (baked.length !== allowed.length || allowed.some((h) => !baked.includes(h))) {
+  console.error(`[csp] routes-manifest CSP has ${baked.length} hashes, csp-hashes.json has ${allowed.length}; headers() did not pick them up`);
+  process.exit(1);
+}
+console.log(`[csp] routes-manifest CSP carries the same ${baked.length} hashes as csp-hashes.json`);
 console.log(`[csp] pass 2: ${shipped.hashes.length} inline script hashes from ${shipped.files} HTML files, all in the CSP header`);
