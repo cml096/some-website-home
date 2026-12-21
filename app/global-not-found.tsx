@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { NotFound } from "@/components/NotFound";
 import { en } from "@/content/en";
+import { ThemeScript } from "@/components/ThemeScript";
 import { brasa } from "@/lib/fonts";
 
 /**
@@ -12,7 +13,10 @@ export const metadata: Metadata = { title: en.notFound.title, robots: { index: f
 
 export default function GlobalNotFound() {
   return (
-    <html lang="en" className={brasa.variable}>
+    <html lang="en" className={brasa.variable} suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       <body>
         <NotFound dict={en.notFound} locale="en" />
       </body>

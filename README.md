@@ -48,7 +48,7 @@ pinned google/fonts commit.
 
 Vercel project `some-website-home`, Build Command `npm run build`, Node 24.x.
 `some-website.dev` is the production domain; `www.some-website.dev` redirects to it with a 308.
-No analytics, no cookies.
+No analytics, no cookies. The theme choice is kept in localStorage and applied by a tiny inline script before first paint (hashed like the rest).
 
 Use `vercel deploy --target=preview` for previews: without `--target`, the first deploy of a new
 project goes to production.
