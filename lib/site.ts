@@ -3,6 +3,9 @@ import { getDictionary, localePath, type Locale } from "@/lib/i18n";
 
 export const SITE_URL = "https://some-website.dev";
 
+/** Asset the release workflow attaches to every GitHub release. */
+export const DOWNLOAD_URL = "https://github.com/cml096/some-website-home/releases/latest/download/brasa.zip";
+
 const OG_LOCALE: Record<Locale, string> = { en: "en_US", es: "es_ES" };
 
 export function buildMetadata(locale: Locale): Metadata {

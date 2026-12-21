@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { en } from "@/content/en";
 import { es } from "@/content/es";
-import { buildMetadata, SITE_URL } from "@/lib/site";
+import { buildMetadata, DOWNLOAD_URL, SITE_URL } from "@/lib/site";
 
 describe("buildMetadata", () => {
   it("builds Spanish metadata with its own canonical and alternates", () => {
@@ -20,5 +20,18 @@ describe("buildMetadata", () => {
     expect(m.title).toBe(en.meta.title);
     expect(m.alternates?.canonical).toBe("/");
     expect(m.openGraph).toMatchObject({ locale: "en_US", alternateLocale: ["es_ES"], url: "/" });
+  });
+});
+
+describe("DOWNLOAD_URL", () => {
+  it("points at the zip the release workflow attaches to the latest release", () => {
+    expect(DOWNLOAD_URL).toBe("https://github.com/cml096/some-website-home/releases/latest/download/brasa.zip");
+  });
+
+  it("is offered in both languages", () => {
+    for (const dict of [en, es]) {
+      expect(dict.footer.download.length).toBeGreaterThan(0);
+      expect(dict.made.download.label.length).toBeGreaterThan(0);
+    }
   });
 });

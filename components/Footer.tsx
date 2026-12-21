@@ -1,4 +1,5 @@
 import type { Dictionary } from "@/content/types";
+import { DOWNLOAD_URL } from "@/lib/site";
 import { ThemeToggle } from "./client/ThemeToggle";
 
 export function Footer({ dict }: { dict: Dictionary["footer"] }) {
@@ -6,6 +7,11 @@ export function Footer({ dict }: { dict: Dictionary["footer"] }) {
     <footer className="foot-site">
       <p>{dict.madeBy}</p>
       <ul>
+        <li>
+          <a href={DOWNLOAD_URL}>
+            {dict.download}
+          </a>
+        </li>
         <li>
           <a href="https://portafolio.some-website.dev">{dict.portfolio}</a>
         </li>

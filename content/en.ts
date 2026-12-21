@@ -146,7 +146,8 @@ export const en = {
       fontName: "Fraunces",
       after: " by Undercase Type (Phaedra Charles and Flavia Zimbardi), licensed under the SIL Open Font License 1.1.",
     },
+    download: { label: "Download Brasa", note: " (.zip: variable and static TTF for macOS and Windows, web files, license)." },
   },
-  footer: { madeBy: "Made by Cristóbal Montaño", portfolio: "Portfolio", github: "GitHub", theme: { label: "Dark theme" } },
+  footer: { madeBy: "Made by Cristóbal Montaño", portfolio: "Portfolio", github: "GitHub", download: "Download the font", theme: { label: "Dark theme" } },
   notFound: { title: "Page not found", body: "There is nothing at this address.", home: "Back to the specimen" },
 } satisfies Dictionary;
