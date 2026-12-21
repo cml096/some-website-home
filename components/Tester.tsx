@@ -26,8 +26,7 @@ export function Tester({ dict, locale }: { dict: Dictionary["tester"]; locale: L
                   <span key={w.value}>
                     <input type="radio" name="w" id={`w${w.value}`} value={w.value} defaultChecked={w.value === 400} />
                     <label htmlFor={`w${w.value}`}>
-                      {w.name}
-                      <span>{w.value}</span>
+                      {w.name} <span>{w.value}</span>
                     </label>
                   </span>
                 ))}
