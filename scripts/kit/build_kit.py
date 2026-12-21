@@ -17,7 +17,7 @@ from fontTools.varLib import instancer
 UNICODES = "U+0020-007E,U+00A0-00FF,U+2010-2027,U+2030-203A,U+20AC"
 STATIC = {"Thin": 100, "Light": 300, "Regular": 400, "SemiBold": 600, "Black": 900}
 STATIC_OPSZ = 72  # display-friendly optical size; the variable font covers 9-144
-RENAMED_IDS = (1, 3, 4, 6, 16, 17, 21, 22, 25)
+CREDIT_IDS = (0, 5, 10, 13, 14)  # copyright, version, description, license keep "Fraunces"
 DESCRIPTION = (
     "Brasa is Fraunces by Undercase Type, subset for English and Spanish and renamed. "
     "It is not endorsed by Undercase Type or the Fraunces Project Authors."
@@ -49,7 +49,7 @@ def subset_variable(source):
 def rename_variable(font, version):
     font["name"].removeNames(platformID=1)  # keep only Windows names, one source of truth
     for rec in list(font["name"].names):
-        if rec.nameID in RENAMED_IDS:
+        if rec.nameID not in CREDIT_IDS:  # includes fvar instance PostScript names
             rec.string = str(rec).replace("Fraunces", "Brasa")
     set_name(font, 3, "%s;Brasa;Brasa-Variable" % version)
     set_name(font, 5, "Version %s; subset of Fraunces" % version)

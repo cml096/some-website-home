@@ -14,8 +14,8 @@ FILES = (
     ["Brasa-Variable.ttf", "web/brasa.woff2", "web/brasa.css", "OFL.txt", "FONTLOG.txt", "README.txt"]
     + ["static/Brasa-%s.ttf" % s for s in STATIC]
 )
-# Names a user sees in font menus: none may still say Fraunces.
-FAMILY_IDS = (1, 3, 4, 6, 16, 17, 21, 22, 25)
+# Only credit records may say Fraunces: copyright, version, description, license.
+CREDIT_IDS = (0, 5, 10, 13, 14)
 SPANISH = "ñÑáéíóúÁÉÍÓÚüÜ¿¡«»€—“”"
 
 
@@ -30,9 +30,9 @@ def check_font(path, problems, version=None):
     family = name(font, 16) or name(font, 1)
     if family != "Brasa":
         problems.append("%s: family is %r, want 'Brasa'" % (where, family))
-    for i in FAMILY_IDS:
-        if "Fraunces" in name(font, i):
-            problems.append("%s: name ID %d still says Fraunces: %r" % (where, i, name(font, i)))
+    for rec in font["name"].names:
+        if rec.nameID not in CREDIT_IDS and "Fraunces" in str(rec):
+            problems.append("%s: name ID %d still says Fraunces: %r" % (where, rec.nameID, str(rec)))
     if "Fraunces Project Authors" not in name(font, 0):
         problems.append("%s: copyright must keep 'The Fraunces Project Authors'" % where)
     if "Open Font License" not in name(font, 13):
@@ -63,6 +63,11 @@ def main(dist, version=None, commit=None):
     axes = {a.axisTag for a in var["fvar"].axes} if "fvar" in var else set()
     if axes != {"opsz", "wght", "SOFT", "WONK"}:
         problems.append("Brasa-Variable.ttf: axes %s, want opsz wght SOFT WONK" % sorted(axes))
+
+    if "fvar" in var:
+        inst_ps = [name(var, i.postscriptNameID) for i in var["fvar"].instances if i.postscriptNameID != 0xFFFF]
+        if any(not n.startswith("Brasa-") for n in inst_ps) or len(set(inst_ps)) != len(inst_ps):
+            problems.append("Brasa-Variable.ttf: instance PostScript names %s" % inst_ps)
 
     ps_names = set()
     for style, weight in STATIC.items():
