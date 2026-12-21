@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Dictionary } from "@/content/types";
+import { applyPreset } from "@/lib/tester";
 
 type Axis = "wght" | "opsz" | "soft";
 const AXES: { axis: Axis; min: number; max: number }[] = [
@@ -16,13 +17,11 @@ export function TesterControls({ dict, targetId }: { dict: Dictionary["tester"][
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const [values, setValues] = useState<Record<Axis, number>>({ wght: 400, opsz: 144, soft: 50 });
 
-  // A weight preset wins over the slider: drop the slider's --wght and move the slider to the preset.
+  // A weight preset wins over the slider: write its weight and move the slider to it.
   useEffect(() => {
     const onChange = (event: Event) => {
-      const input = event.target as HTMLInputElement;
-      if (input.name !== "w" || !input.checked) return;
-      document.getElementById(targetId)?.style.removeProperty("--wght");
-      setValues((v) => ({ ...v, wght: Number(input.value) }));
+      const weight = applyPreset(event.target as HTMLInputElement, document.getElementById(targetId));
+      if (weight !== null) setValues((v) => ({ ...v, wght: weight }));
     };
     document.addEventListener("change", onChange);
     return () => document.removeEventListener("change", onChange);
