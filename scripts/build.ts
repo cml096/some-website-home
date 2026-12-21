@@ -25,6 +25,7 @@ function nextBuild(label: string): number {
   return secs;
 }
 
+const buildStart = performance.now();
 const { id, source } = buildId();
 process.env.BRASA_BUILD_ID = id;
 console.log(`[build] build id ${id} (from ${source}), shared by both passes`);
@@ -41,6 +42,9 @@ if (first.files === 0) {
 
 const second = nextBuild("pass 2 (ship with hashed CSP)");
 console.log(`[build] second pass added ${second.toFixed(1)}s`);
+const total = (performance.now() - buildStart) / 1000;
+console.log(`[build] total ${total.toFixed(1)}s`);
+if (total > 180) console.warn(`[build] WARNING: build took ${total.toFixed(0)}s (> 3 min); the second pass may be worth revisiting`);
 
 const shipped = collectHashes();
 const allowed = JSON.parse(readFileSync("csp-hashes.json", "utf8")) as string[];
