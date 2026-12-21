@@ -1,11 +1,13 @@
 export type Header = { key: string; value: string };
 
 export function buildCsp({ scriptHashes, dev }: { scriptHashes: string[]; dev: boolean }): string {
-  const scriptSrc = ["'self'", ...(dev ? ["'unsafe-eval'"] : []), ...scriptHashes.map((h) => `'${h}'`)];
+  // Dev: next dev's inline scripts change per request and never match build hashes, so allow
+  // them (and eval for HMR). Production: only 'self' plus the hashes from build pass 1.
+  const scriptSrc = dev ? ["'self'", "'unsafe-eval'", "'unsafe-inline'"] : ["'self'", ...scriptHashes.map((h) => `'${h}'`)];
   const directives = [
     "default-src 'self'",
     `script-src ${scriptSrc.join(" ")}`,
-    "style-src 'self'",
+    dev ? "style-src 'self' 'unsafe-inline'" : "style-src 'self'",
     "img-src 'self' data:",
     "font-src 'self'",
     "connect-src 'self'",

@@ -13,6 +13,23 @@ describe("buildCsp", () => {
     expect(csp).toContain("script-src 'self' 'unsafe-eval'");
     expect(csp).not.toContain("upgrade-insecure-requests");
   });
+
+  it("lets next dev run its own inline scripts, ignoring stale build hashes", () => {
+    // Hashes from the last production build never match dev's inline scripts, and any hash
+    // in the list would make browsers ignore 'unsafe-inline'. Dev only; never shipped.
+    const csp = buildCsp({ scriptHashes: ["sha256-A"], dev: true });
+    expect(csp).toContain("script-src 'self' 'unsafe-eval' 'unsafe-inline';");
+    expect(csp).not.toContain("sha256-");
+  });
+
+  it("lets the next dev overlay inject its styles in dev only", () => {
+    expect(buildCsp({ scriptHashes: [], dev: true })).toContain("style-src 'self' 'unsafe-inline';");
+    expect(buildCsp({ scriptHashes: [], dev: false })).toContain("style-src 'self';");
+  });
+
+  it("never allows inline scripts in production", () => {
+    expect(buildCsp({ scriptHashes: [], dev: false })).not.toContain("unsafe-inline");
+  });
 });
 
 describe("securityHeaders", () => {
