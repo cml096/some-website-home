@@ -1,6 +1,7 @@
 import { getDictionary, type Locale } from "@/lib/i18n";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
+import { Hero } from "./Hero";
 
 export function Specimen({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
@@ -8,9 +9,8 @@ export function Specimen({ locale }: { locale: Locale }) {
     <>
       <Header dict={dict.nav} locale={locale} />
       <main>
-        <section id="specimen" tabIndex={-1}>
-          <h1>Brasa</h1>
-        </section>
+        <Hero dict={dict.hero} />
+        <section id="specimen" tabIndex={-1} />
       </main>
       <Footer dict={dict.footer} />
     </>

@@ -1,3 +1,11 @@
+/* ---------- typed properties: font axes and readout counters ---------- */
+@property --wght { syntax: "<number>"; inherits: true; initial-value: 400; }
+@property --soft { syntax: "<number>"; inherits: true; initial-value: 50; }
+@property --opsz { syntax: "<number>"; inherits: true; initial-value: 144; }
+@property --wonk { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --wi { syntax: "<integer>"; inherits: true; initial-value: 100; }
+@property --si { syntax: "<integer>"; inherits: true; initial-value: 100; }
+
 /* ---------- base ---------- */
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--hdr) + 1rem); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -22,6 +30,54 @@ a { color: inherit; text-decoration: underline; text-underline-offset: .2em; tex
 .lang a { display: block; text-decoration: none; padding: .2rem .7rem; border-radius: 999px; color: #c9c3bc; }
 .lang a[aria-current="page"] { background: var(--on-hearth); color: var(--hearth); }
 .lang a:not([aria-current]):hover { color: #fff; text-decoration: underline; }
+
+/* ---------- hearth (hero) ---------- */
+.hearth { background: var(--hearth); color: var(--on-hearth); height: 150vh; height: 150svh; view-timeline-name: --hearth; --focus: var(--core); }
+.hearth-inner {
+  position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr));
+  display: grid; grid-template-rows: 1fr auto; padding: 0 var(--gutter) 1.75rem;
+  container-type: inline-size;
+}
+.hearth h1 {
+  margin: 0; align-self: center;
+  font-family: var(--serif); font-weight: normal;
+  /* the word is ~2.68em wide at wght 900: 37cqi fills the column at full heat */
+  font-size: min(37cqi, 64svh); line-height: .8; letter-spacing: -.02em;
+  font-variation-settings: "wght" var(--wght), "opsz" var(--opsz), "SOFT" var(--soft), "WONK" var(--wonk);
+  --wght: 100; --soft: 100;
+  color: var(--coal);
+  animation: kindle linear both; animation-timeline: --hearth; animation-range: contain 0% contain 100%;
+}
+@keyframes kindle {
+  0%   { --wght: 100; --soft: 100; color: var(--coal); text-shadow: none; }
+  55%  { color: var(--ember); text-shadow: 0 0 .08em rgb(252 97 93 / .35); }
+  100% { --wght: 900; --soft: 0; color: var(--core); text-shadow: 0 0 .12em rgb(255 150 90 / .45); }
+}
+@keyframes count { from { --wi: 100; --si: 100; } to { --wi: 900; --si: 0; } }
+.hearth .foot { display: grid; gap: .75rem 2rem; align-items: end; }
+@container (min-width: 56rem) { .hearth .foot { grid-template-columns: 1fr auto auto; } }
+.hearth .lede {
+  font-family: var(--serif); font-size: clamp(1.35rem, 3cqi, 2.25rem); line-height: 1.2;
+  font-variation-settings: "wght" 350, "opsz" 36, "SOFT" 100; margin: 0; max-width: 24ch; text-wrap: balance;
+}
+.hearth .lede small { display: block; font-family: var(--ui); font-size: .9375rem; color: var(--on-hearth-2); margin-top: .5rem; font-variation-settings: normal; }
+.readout, .hint { color: var(--on-hearth-2); font-size: .9375rem; }
+.readout {
+  font-variant-numeric: tabular-nums; counter-reset: w var(--wi) s var(--si);
+  animation: count linear both; animation-timeline: --hearth; animation-range: contain 0% contain 100%;
+}
+.readout .n-w::before { content: counter(w); }
+.readout .n-s::before { content: counter(s); }
+@media (prefers-reduced-motion: reduce) {
+  .hearth { height: auto; } .hearth-inner { position: static; height: calc(100svh - var(--hdr)); }
+  .hearth h1, .readout { animation: none; --wght: 600; --soft: 50; --wi: 600; --si: 50; }
+  .hearth h1 { color: var(--ember); } .hint { display: none; }
+}
+@supports not (animation-timeline: view()) {
+  .hearth { height: auto; } .hearth-inner { position: static; height: calc(100svh - var(--hdr)); }
+  .hearth h1, .readout { animation: none; --wght: 600; --soft: 50; --wi: 600; --si: 50; }
+  .hearth h1 { color: var(--ember); } .hint { display: none; }
+}
 
 /* ---------- footer ---------- */
 .foot-site { padding: 2rem var(--gutter) 3rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; color: var(--cinder); font-size: .9375rem; }
