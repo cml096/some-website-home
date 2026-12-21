@@ -3,6 +3,8 @@
 @property --soft { syntax: "<number>"; inherits: true; initial-value: 50; }
 @property --opsz { syntax: "<number>"; inherits: true; initial-value: 144; }
 @property --wonk { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --cap { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --xh { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --wi { syntax: "<integer>"; inherits: true; initial-value: 100; }
 @property --si { syntax: "<integer>"; inherits: true; initial-value: 100; }
 
@@ -134,6 +136,53 @@ legend { font-weight: 600; margin-bottom: .5rem; padding: 0; }
 .slider input { grid-column: 1 / -1; accent-color: var(--ember-ink); width: 100%; }
 .check { display: flex; gap: .5rem; align-items: center; }
 .check input { accent-color: var(--ember-ink); width: 1.1rem; height: 1.1rem; }
+
+/* ---------- loupe (exact metrics) ---------- */
+.loupe-wrap { container-type: inline-size; }
+.loupe-grid { display: grid; gap: 2rem; }
+@container (min-width: 44rem) { .loupe-grid { grid-template-columns: 1.5fr 1fr; align-items: center; } }
+.loupe {
+  background: var(--ash-2); border-radius: 1.5rem; padding: clamp(1.5rem, 6cqi, 3rem) 0;
+  display: grid; place-items: center; overflow: hidden;
+  font-family: var(--serif); font-size: clamp(8rem, 30cqi, 18rem);
+  font-variation-settings: "wght" 420, "opsz" 144, "SOFT" 0;
+}
+/* Both boxes share one grid cell and start at the font's ascent line.
+   .box-full trims to ascent/descent; .box-base trims to ascent/baseline,
+   so its bottom edge IS the baseline. cap and x lines are measured up from
+   that edge in the font's own cap and ex units. */
+.stage { display: grid; width: 100%; }
+.stage > * { grid-area: 1 / 1; align-self: start; line-height: 1; text-align: center; }
+.box-full { position: relative; text-box: trim-both text text; border-block: 1px dashed var(--rule); }
+/* registered lengths resolve in the glyph's font, then inherit as px */
+.box-base { text-box: trim-both text alphabetic; position: relative; color: transparent; --cap: 1cap; --xh: 1ex; }
+.box-base::before, .box-base::after, .box-base > i {
+  position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--rule);
+}
+.box-base > i { bottom: 0; border-top: 1px solid var(--soot); }
+.box-base::before { content: ""; bottom: var(--cap); }
+.box-base::after { content: ""; bottom: var(--xh); }
+.lbl { position: absolute; left: .5rem; font: .75rem/1 var(--ui); color: var(--cinder); transform: translateY(-120%); }
+.box-full .lbl-asc { top: 0; }
+.box-full .lbl-desc { bottom: 0; transform: translateY(120%); }
+.box-base .lbl-cap { bottom: var(--cap); }
+.box-base .lbl-x { bottom: var(--xh); }
+.box-base .lbl-base { bottom: 0; }
+.box-base .lbl { transform: translateY(-.3rem); }
+.g { display: none; }
+.loupe-wrap:has(#g1:checked) .g1, .loupe-wrap:has(#g2:checked) .g2, .loupe-wrap:has(#g3:checked) .g3,
+.loupe-wrap:has(#g4:checked) .g4, .loupe-wrap:has(#g5:checked) .g5, .loupe-wrap:has(#g6:checked) .g6,
+.loupe-wrap:has(#g7:checked) .g7, .loupe-wrap:has(#g8:checked) .g8 { display: inline; }
+.no-trim { display: none; color: var(--cinder); font-size: .875rem; margin-top: .75rem; }
+@supports not (text-box: trim-both cap alphabetic) {
+  .box-base, .box-full { border: 0; }
+  .box-base::before, .box-base::after, .box-base > i, .lbl { display: none; }
+  .no-trim { display: block; }
+}
+.glyphs { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; max-width: 20rem; }
+.glyphs label { aspect-ratio: 1; display: grid; place-items: center; border-radius: .5rem; cursor: pointer; font-family: var(--serif); font-size: 1.6rem; border: 1px solid var(--rule); }
+.glyphs input:checked + label { background: var(--soot); color: var(--ash); border-color: var(--soot); }
+.glyph-help { margin: 1rem 0 0; color: var(--cinder); font-size: .9375rem; }
 
 /* ---------- footer ---------- */
 .foot-site { padding: 2rem var(--gutter) 3rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; color: var(--cinder); font-size: .9375rem; }
