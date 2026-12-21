@@ -44,7 +44,8 @@ export type Dictionary = {
     labels: { why: string; fallback: string };
     techniques: Technique[];
     credit: { before: string; fontName: string; after: string };
+    download: { label: string; note: string };
   };
-  footer: { madeBy: string; portfolio: string; github: string; theme: { label: string } };
+  footer: { madeBy: string; portfolio: string; github: string; download: string; theme: { label: string } };
   notFound: { title: string; body: string; home: string };
 };

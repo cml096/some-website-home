@@ -8,3 +8,4 @@ csp-hashes.json
 .venv-fonts/
 *.tsbuildinfo
 next-env.d.ts
+dist/

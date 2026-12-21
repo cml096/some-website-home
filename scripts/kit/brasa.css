@@ -1,0 +1,13 @@
+/* Brasa: Fraunces (SIL OFL 1.1) subset for English and Spanish.
+   Axes: wght 100-900, opsz 9-144, SOFT 0-100, WONK 0-1.
+
+   .title { font-family: "Brasa", Georgia, serif; font-weight: 900;
+            font-optical-sizing: auto;
+            font-variation-settings: "SOFT" 50, "WONK" 1; } */
+@font-face {
+  font-family: "Brasa";
+  src: url("brasa.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

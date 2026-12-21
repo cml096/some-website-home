@@ -1,4 +1,5 @@
 import type { Dictionary } from "@/content/types";
+import { DOWNLOAD_URL } from "@/lib/site";
 
 export function HowItsMade({ dict }: { dict: Dictionary["made"] }) {
   return (
@@ -31,6 +32,12 @@ export function HowItsMade({ dict }: { dict: Dictionary["made"] }) {
           {dict.credit.before}
           <a href="https://github.com/undercasetype/Fraunces">{dict.credit.fontName}</a>
           {dict.credit.after}
+        </p>
+        <p className="credit">
+          <a href={DOWNLOAD_URL}>
+            {dict.download.label}
+          </a>
+          {dict.download.note}
         </p>
       </div>
     </section>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { en } from "@/content/en";
 import { es } from "@/content/es";
-import { buildMetadata, SITE_URL } from "@/lib/site";
+import { buildMetadata, DOWNLOAD_URL, SITE_URL } from "@/lib/site";
 
 describe("buildMetadata", () => {
   it("builds Spanish metadata with its own canonical and alternates", () => {
@@ -20,5 +20,33 @@ describe("buildMetadata", () => {
     expect(m.title).toBe(en.meta.title);
     expect(m.alternates?.canonical).toBe("/");
     expect(m.openGraph).toMatchObject({ locale: "en_US", alternateLocale: ["es_ES"], url: "/" });
+  });
+});
+
+describe("DOWNLOAD_URL", () => {
+  it("points at the zip the release workflow attaches to the latest release", () => {
+    expect(DOWNLOAD_URL).toBe("https://github.com/cml096/some-website-home/releases/latest/download/brasa.zip");
+  });
+
+  it("is offered in both languages", () => {
+    for (const dict of [en, es]) {
+      expect(dict.footer.download.length).toBeGreaterThan(0);
+      expect(dict.made.download.label.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("download links", () => {
+  it("render in the footer and the credits with the release URL and each language's label", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { createElement } = await import("react");
+    const { Footer } = await import("@/components/Footer");
+    const { HowItsMade } = await import("@/components/HowItsMade");
+    for (const dict of [en, es]) {
+      const foot = renderToStaticMarkup(createElement(Footer, { dict: dict.footer }));
+      const made = renderToStaticMarkup(createElement(HowItsMade, { dict: dict.made }));
+      expect(foot).toContain(`<a href="${DOWNLOAD_URL}">${dict.footer.download}</a>`);
+      expect(made).toContain(`<a href="${DOWNLOAD_URL}">${dict.made.download.label}</a>`);
+    }
   });
 });

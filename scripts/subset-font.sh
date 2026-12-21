@@ -4,12 +4,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-COMMIT=4024282d9b0cffcdb8e3024560862746178d741f   # google/fonts, ofl/fraunces, 2026-02-27
-BASE="https://raw.githubusercontent.com/google/fonts/${COMMIT}/ofl/fraunces"
+source scripts/fraunces-source.sh
 WORK=.venv-fonts
 
 python3 -m venv "$WORK"
-"$WORK/bin/pip" install --quiet fonttools brotli
+"$WORK/bin/pip" install --quiet $FONTTOOLS
 curl -fsSL "$BASE/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf" -o "$WORK/Fraunces.ttf"
 curl -fsSL "$BASE/OFL.txt" -o app/fonts/OFL.txt
 
