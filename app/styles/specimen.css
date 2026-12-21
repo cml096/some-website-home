@@ -45,7 +45,7 @@ a { color: inherit; text-decoration: underline; text-underline-offset: .2em; tex
   font-family: var(--serif); font-weight: normal;
   /* the word is ~2.68em wide at wght 900: 37cqi fills the column at full heat */
   font-size: min(37cqi, 64svh); line-height: .8; letter-spacing: -.02em;
-  font-variation-settings: "wght" var(--wght), "opsz" var(--opsz), "SOFT" var(--soft), "WONK" var(--wonk);
+  font-variation-settings: "wght" var(--wght, 400), "opsz" var(--opsz, 144), "SOFT" var(--soft, 50), "WONK" var(--wonk, 0);
   --wght: 100; --soft: 100;
   color: var(--coal);
   animation: kindle linear both; animation-timeline: --hearth; animation-range: contain 0% contain 100%;
@@ -104,7 +104,7 @@ a { color: inherit; text-decoration: underline; text-underline-offset: .2em; tex
   display: block; width: 100%; resize: none; overflow: hidden; border: 0; border-bottom: 2px solid var(--soot);
   background: transparent; color: var(--soot); padding: .1em 0 .2em; overflow-wrap: anywhere;
   font-family: var(--serif); font-size: clamp(2.25rem, 8cqi, 5.5rem); line-height: 1.08;
-  font-variation-settings: "wght" var(--wght), "opsz" var(--opsz), "SOFT" var(--soft), "WONK" var(--wonk);
+  font-variation-settings: "wght" var(--wght, 400), "opsz" var(--opsz, 144), "SOFT" var(--soft, 50), "WONK" var(--wonk, 0);
   transition: --wght .35s, --soft .35s, --opsz .35s;
   field-sizing: content; min-height: 1lh;
 }
@@ -169,10 +169,15 @@ legend { font-weight: 600; margin-bottom: .5rem; padding: 0; }
 .box-base .lbl-x { bottom: var(--xh); }
 .box-base .lbl-base { bottom: 0; }
 .box-base .lbl { transform: translateY(-.3rem); }
+/* Without :has() the first glyph stays visible; with it, the checked radio picks the glyph. */
 .g { display: none; }
-.loupe-wrap:has(#g1:checked) .g1, .loupe-wrap:has(#g2:checked) .g2, .loupe-wrap:has(#g3:checked) .g3,
-.loupe-wrap:has(#g4:checked) .g4, .loupe-wrap:has(#g5:checked) .g5, .loupe-wrap:has(#g6:checked) .g6,
-.loupe-wrap:has(#g7:checked) .g7, .loupe-wrap:has(#g8:checked) .g8 { display: inline; }
+.g1 { display: inline; }
+@supports selector(:has(*)) {
+  .g1 { display: none; }
+  .loupe-wrap:has(#g1:checked) .g1, .loupe-wrap:has(#g2:checked) .g2, .loupe-wrap:has(#g3:checked) .g3,
+  .loupe-wrap:has(#g4:checked) .g4, .loupe-wrap:has(#g5:checked) .g5, .loupe-wrap:has(#g6:checked) .g6,
+  .loupe-wrap:has(#g7:checked) .g7, .loupe-wrap:has(#g8:checked) .g8 { display: inline; }
+}
 .no-trim { display: none; color: var(--cinder); font-size: .875rem; margin-top: .75rem; }
 @supports not (text-box: trim-both cap alphabetic) {
   .box-base, .box-full { border: 0; }

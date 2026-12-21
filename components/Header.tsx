@@ -19,7 +19,7 @@ export function Header({ dict, locale }: { dict: Dictionary["nav"]; locale: Loca
         <nav aria-label={dict.siteLabel}>
           <ul>
             <li>
-              <a href="#made">{dict.howItsMade}</a>
+              <a href={`${localePath(locale)}#made`}>{dict.howItsMade}</a>
             </li>
             <li>
               <ul className="lang" aria-label={dict.languageLabel}>
