@@ -1,0 +1,7 @@
+.next
+.venv-fonts
+csp-hashes.json
+node_modules
+.superpowers
+.playwright-mcp
+.env*

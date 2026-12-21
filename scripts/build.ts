@@ -3,12 +3,15 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { collectHashes } from "./hash-inline.ts";
 
-function buildId(): string {
-  if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA;
+/** Generated once per run; both passes inherit it through the environment. */
+function buildId(): { id: string; source: string } {
+  if (process.env.VERCEL_GIT_COMMIT_SHA) return { id: process.env.VERCEL_GIT_COMMIT_SHA, source: "VERCEL_GIT_COMMIT_SHA" };
   try {
-    return execSync("git rev-parse HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+    const sha = execSync("git rev-parse HEAD", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+    return { id: sha, source: "git HEAD" };
   } catch {
-    return randomUUID(); // no git (e.g. CLI upload): any id works, it only has to match across passes
+    // No git (e.g. a CLI upload): any id works, it only has to match across passes.
+    return { id: randomUUID(), source: "random UUID (no git available)" };
   }
 }
 
@@ -21,8 +24,9 @@ function nextBuild(label: string): number {
   return secs;
 }
 
-process.env.BRASA_BUILD_ID = buildId();
-console.log(`[build] build id ${process.env.BRASA_BUILD_ID}`);
+const { id, source } = buildId();
+process.env.BRASA_BUILD_ID = id;
+console.log(`[build] build id ${id} (from ${source}), shared by both passes`);
 
 rmSync("csp-hashes.json", { force: true });
 nextBuild("pass 1 (collect inline scripts)");
