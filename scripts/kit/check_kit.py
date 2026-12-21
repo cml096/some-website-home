@@ -1,6 +1,6 @@
 """Checks the Brasa download kit built by build_kit.py.
 
-Usage: python scripts/kit/check_kit.py dist
+Usage: python scripts/kit/check_kit.py dist [VERSION COMMIT]
 Exits 1 with one line per problem, 0 with "kit OK".
 """
 import sys
@@ -24,7 +24,7 @@ def name(font, name_id):
     return str(rec) if rec else ""
 
 
-def check_font(path, problems):
+def check_font(path, problems, version=None):
     font = TTFont(path)
     where = path.name
     family = name(font, 16) or name(font, 1)
@@ -39,6 +39,8 @@ def check_font(path, problems):
         problems.append("%s: license description (ID 13) missing OFL" % where)
     if font["OS/2"].fsType != 0:
         problems.append("%s: fsType %d, want 0 (installable)" % (where, font["OS/2"].fsType))
+    if version and version not in name(font, 5):
+        problems.append("%s: version %r not in name ID 5 %r" % (where, version, name(font, 5)))
     cmap = font.getBestCmap()
     missing = [c for c in SPANISH if ord(c) not in cmap]
     if missing:
@@ -46,7 +48,7 @@ def check_font(path, problems):
     return font
 
 
-def main(dist):
+def main(dist, version=None, commit=None):
     dist = Path(dist)
     kit = dist / "brasa"
     problems = []
@@ -57,7 +59,7 @@ def main(dist):
     if problems:
         return problems
 
-    var = check_font(kit / "Brasa-Variable.ttf", problems)
+    var = check_font(kit / "Brasa-Variable.ttf", problems, version)
     axes = {a.axisTag for a in var["fvar"].axes} if "fvar" in var else set()
     if axes != {"opsz", "wght", "SOFT", "WONK"}:
         problems.append("Brasa-Variable.ttf: axes %s, want opsz wght SOFT WONK" % sorted(axes))
@@ -65,7 +67,7 @@ def main(dist):
     ps_names = set()
     for style, weight in STATIC.items():
         path = kit / "static" / ("Brasa-%s.ttf" % style)
-        font = check_font(path, problems)
+        font = check_font(path, problems, version)
         if "fvar" in font or "gvar" in font:
             problems.append("%s: still variable" % path.name)
         if font["OS/2"].usWeightClass != weight:
@@ -88,7 +90,9 @@ def main(dist):
     if not (kit / "OFL.txt").read_text(encoding="utf-8").startswith("Copyright"):
         problems.append("OFL.txt does not start with the copyright line")
     fontlog = (kit / "FONTLOG.txt").read_text(encoding="utf-8")
-    for needle in ("Fraunces", "github.com/undercasetype/Fraunces", "google/fonts"):
+    for needle in ("Fraunces", "github.com/undercasetype/Fraunces", "google/fonts", version, commit):
+        if not needle:
+            continue
         if needle not in fontlog:
             problems.append("FONTLOG.txt lacks %s" % needle)
 
@@ -96,15 +100,19 @@ def main(dist):
     if not zip_path.is_file():
         problems.append("missing brasa.zip")
     else:
-        names = set(zipfile.ZipFile(zip_path).namelist())
+        zf = zipfile.ZipFile(zip_path)
+        names = set(zf.namelist())
         for rel in FILES:
             if "brasa/" + rel not in names:
                 problems.append("brasa.zip lacks brasa/%s" % rel)
+            elif zf.read("brasa/" + rel) != (kit / rel).read_bytes():
+                problems.append("brasa.zip: brasa/%s differs from the checked file" % rel)
     return problems
 
 
 if __name__ == "__main__":
-    found = main(sys.argv[1] if len(sys.argv) > 1 else "dist")
+    args = sys.argv[1:] + [None] * (3 - len(sys.argv[1:]))
+    found = main(args[0] or "dist", args[1], args[2])
     for p in found:
         print(p)
     print("kit OK" if not found else "kit FAILED (%d)" % len(found))

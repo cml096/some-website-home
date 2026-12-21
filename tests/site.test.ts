@@ -35,3 +35,18 @@ describe("DOWNLOAD_URL", () => {
     }
   });
 });
+
+describe("download links", () => {
+  it("render in the footer and the credits with the release URL and each language's label", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { createElement } = await import("react");
+    const { Footer } = await import("@/components/Footer");
+    const { HowItsMade } = await import("@/components/HowItsMade");
+    for (const dict of [en, es]) {
+      const foot = renderToStaticMarkup(createElement(Footer, { dict: dict.footer }));
+      const made = renderToStaticMarkup(createElement(HowItsMade, { dict: dict.made }));
+      expect(foot).toContain(`<a href="${DOWNLOAD_URL}">${dict.footer.download}</a>`);
+      expect(made).toContain(`<a href="${DOWNLOAD_URL}">${dict.made.download.label}</a>`);
+    }
+  });
+});

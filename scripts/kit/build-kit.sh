@@ -11,8 +11,10 @@ WORK=.venv-fonts
 
 [ -x "$WORK/bin/python" ] || python3 -m venv "$WORK"
 "$WORK/bin/pip" install --quiet $FONTTOOLS
-[ -f "$WORK/Fraunces.ttf" ] || curl -fsSL "$BASE/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf" -o "$WORK/Fraunces.ttf"
+SRC="$WORK/Fraunces-$COMMIT.ttf"
+[ -f "$SRC" ] || curl -fsSL "$BASE/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf" -o "$SRC"
+echo "$FRAUNCES_SHA256  $SRC" | shasum -a 256 -c --quiet - || { echo "source font does not match the pinned sha256"; exit 1; }
 curl -fsSL "$BASE/OFL.txt" -o "$WORK/OFL.txt"
 
-"$WORK/bin/python" scripts/kit/build_kit.py "$WORK/Fraunces.ttf" "$WORK/OFL.txt" "$COMMIT" "$VERSION"
-"$WORK/bin/python" scripts/kit/check_kit.py dist
+"$WORK/bin/python" scripts/kit/build_kit.py "$SRC" "$WORK/OFL.txt" "$COMMIT" "$VERSION"
+"$WORK/bin/python" scripts/kit/check_kit.py dist "$VERSION" "$COMMIT"
