@@ -40,7 +40,7 @@ describe("securityHeaders", () => {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       {
         key: "Permissions-Policy",
-        value: "camera=(), microphone=(), geolocation=(), browsing-topics=(), interest-cohort=()",
+        value: "camera=(), microphone=(), geolocation=()",
       },
     ]);
   });
