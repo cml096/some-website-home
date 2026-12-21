@@ -11,3 +11,12 @@ export function extractInlineScripts(html: string): string[] {
 export function hashScript(body: string): string {
   return `sha256-${createHash("sha256").update(body, "utf8").digest("base64")}`;
 }
+
+export type Coverage = { ok: true } | { ok: false; reason: string };
+
+/** Every inline script hash shipped in pass 2 must be in the header, and there must be HTML to check. */
+export function checkCoverage({ files, shipped, allowed }: { files: number; shipped: string[]; allowed: string[] }): Coverage {
+  if (files === 0) return { ok: false, reason: "no prerendered HTML found; the CSP would ship without hashes" };
+  const missing = shipped.filter((h) => !allowed.includes(h));
+  return missing.length ? { ok: false, reason: `inline scripts not in the CSP header: ${missing.join(" ")}` } : { ok: true };
+}

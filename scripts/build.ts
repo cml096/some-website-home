@@ -1,7 +1,8 @@
 import { execSync, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
-import { collectHashes } from "./hash-inline.ts";
+import { readFileSync, rmSync } from "node:fs";
+import { checkCoverage } from "../lib/inline-scripts.ts";
+import { collectHashes, writeHashes } from "./hash-inline.ts";
 
 /** Generated once per run; both passes inherit it through the environment. */
 function buildId(): { id: string; source: string } {
@@ -17,7 +18,7 @@ function buildId(): { id: string; source: string } {
 
 function nextBuild(label: string): number {
   const start = performance.now();
-  const r = spawnSync("next", ["build"], { stdio: "inherit", env: process.env, shell: true });
+  const r = spawnSync("npx", ["next", "build"], { stdio: "inherit", env: process.env });
   if (r.status !== 0) process.exit(r.status ?? 1);
   const secs = (performance.now() - start) / 1000;
   console.log(`[build] ${label} took ${secs.toFixed(1)}s`);
@@ -29,19 +30,24 @@ process.env.BRASA_BUILD_ID = id;
 console.log(`[build] build id ${id} (from ${source}), shared by both passes`);
 
 rmSync("csp-hashes.json", { force: true });
+rmSync(".vercel/output", { recursive: true, force: true }); // stale local `vercel build` output would add stale hashes
 nextBuild("pass 1 (collect inline scripts)");
-const { hashes } = collectHashes();
-writeFileSync("csp-hashes.json", JSON.stringify(hashes, null, 2) + "\n");
-console.log(`[csp] ${hashes.length} inline script hashes → csp-hashes.json`);
+const first = writeHashes();
+if (first.files === 0) {
+  console.error("[csp] no prerendered HTML found after pass 1; refusing to ship a CSP without hashes");
+  const { execSync: sh } = await import("node:child_process");
+  console.error(sh("ls -R .next/server/app 2>&1 | head -60; ls /vercel/output 2>&1 | head", { shell: "/bin/sh" }).toString());
+  process.exit(1);
+}
 
 const second = nextBuild("pass 2 (ship with hashed CSP)");
 console.log(`[build] second pass added ${second.toFixed(1)}s`);
 
-const shipped = collectHashes().hashes;
-const expected = JSON.parse(readFileSync("csp-hashes.json", "utf8")) as string[];
-const missing = shipped.filter((h) => !expected.includes(h));
-if (missing.length) {
-  console.error(`[csp] pass 2 produced inline scripts not in the CSP header:\n  ${missing.join("\n  ")}`);
+const shipped = collectHashes();
+const allowed = JSON.parse(readFileSync("csp-hashes.json", "utf8")) as string[];
+const coverage = checkCoverage({ files: shipped.files, shipped: shipped.hashes, allowed });
+if (!coverage.ok) {
+  console.error(`[csp] ${coverage.reason}`);
   process.exit(1);
 }
-console.log("[csp] pass 2 inline scripts all covered by the CSP header");
+console.log(`[csp] pass 2: ${shipped.hashes.length} inline script hashes from ${shipped.files} HTML files, all in the CSP header`);
