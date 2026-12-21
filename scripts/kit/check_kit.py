@@ -84,9 +84,13 @@ def main(dist, version=None, commit=None):
     if len(ps_names) != len(STATIC):
         problems.append("static fonts share PostScript names: %s" % sorted(ps_names))
 
-    woff = check_font(kit / "web" / "brasa.woff2", problems)
+    woff = check_font(kit / "web" / "brasa.woff2", problems, version)
     if woff.flavor != "woff2":
         problems.append("web/brasa.woff2 is not woff2")
+    def axis_ranges(font):
+        return sorted((a.axisTag, a.minValue, a.maxValue) for a in font["fvar"].axes) if "fvar" in font else []
+    if axis_ranges(woff) != axis_ranges(var):
+        problems.append("web/brasa.woff2 axes %s differ from the variable TTF" % axis_ranges(woff))
     css = (kit / "web" / "brasa.css").read_text(encoding="utf-8")
     for needle in ('font-family: "Brasa"', 'url("brasa.woff2")', "font-weight: 100 900"):
         if needle not in css:
