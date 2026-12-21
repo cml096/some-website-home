@@ -1,0 +1,10 @@
+node_modules
+.next
+.vercel
+.env*
+csp-hashes.json
+.superpowers/
+.playwright-mcp/
+.venv-fonts/
+*.tsbuildinfo
+next-env.d.ts
