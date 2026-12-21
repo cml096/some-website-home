@@ -184,6 +184,33 @@ legend { font-weight: 600; margin-bottom: .5rem; padding: 0; }
 .glyphs input:checked + label { background: var(--soot); color: var(--ash); border-color: var(--soot); }
 .glyph-help { margin: 1rem 0 0; color: var(--cinder); font-size: .9375rem; }
 
+/* ---------- weights ---------- */
+.weights { list-style: none; margin: 0; padding: 0; }
+.weights li { container-type: inline-size; border-top: 1px solid var(--rule); padding: 1rem 0; }
+.weights li:last-child { border-bottom: 1px solid var(--rule); }
+.wrow { display: grid; gap: .25rem; }
+@container (min-width: 36rem) { .wrow { grid-template-columns: 8rem 1fr; align-items: baseline; } }
+.wrow .n { color: var(--cinder); font-size: .9375rem; }
+.wrow .s { font-family: var(--serif); font-size: clamp(2rem, 8cqi, 5rem); line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.w-100 { font-variation-settings: "wght" 100, "opsz" 96; }
+.w-300 { font-variation-settings: "wght" 300, "opsz" 96; }
+.w-400 { font-variation-settings: "wght" 400, "opsz" 96; }
+.w-600 { font-variation-settings: "wght" 600, "opsz" 96; }
+.w-900 { font-variation-settings: "wght" 900, "opsz" 96; }
+
+/* ---------- how it's made (always dark) ---------- */
+.made { background: var(--hearth); color: var(--on-hearth); --cinder: var(--on-hearth-2); --rule: var(--rule-hearth); --focus: var(--core); }
+.made dl { margin: 0; container-type: inline-size; }
+.tech { display: grid; gap: .35rem 2rem; padding: 1.5rem 0; border-top: 1px solid var(--rule); }
+@container (min-width: 44rem) { .tech { grid-template-columns: 15rem 1fr; } }
+.tech dt { font-family: var(--serif); font-size: 1.4rem; line-height: 1.15; font-variation-settings: "wght" 500, "opsz" 36, "SOFT" 60; }
+.tech dt code { display: block; margin-top: .3rem; font-family: var(--mono); font-size: .8rem; color: var(--core); }
+.tech dd { margin: 0; display: grid; gap: .25rem; max-width: var(--measure); }
+.tech dd p { margin: 0; }
+.tech dd b { font-weight: 600; color: var(--ember-soft); }
+.credit { margin: 2.5rem 0 0; padding: 1.5rem; border: 1px solid var(--rule); border-radius: .75rem; color: var(--on-hearth); max-width: var(--measure); }
+.credit a { color: var(--core); }
+
 /* ---------- footer ---------- */
 .foot-site { padding: 2rem var(--gutter) 3rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; color: var(--cinder); font-size: .9375rem; }
 .foot-site p { margin: 0; flex: 1 1 auto; }
