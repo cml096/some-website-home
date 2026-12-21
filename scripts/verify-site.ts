@@ -9,6 +9,7 @@ const CHECKS: Check[] = [
   { path: "/es/no-existe-xyz", status: 404, lang: "es", contains: "Página no encontrada" },
   { path: "/es/otra/ruta/profunda", status: 404, lang: "es", contains: "Página no encontrada" },
   { path: "/ES", status: 404, lang: "en", contains: "Page not found" },
+  { path: "/Es/nada", status: 404, lang: "en", contains: "Page not found" },
   { path: "/http-404", status: 404, lang: "en", contains: "Page not found" },
   { path: "/es/http-404", status: 404, lang: "es", contains: "Página no encontrada" },
   { path: "/es/", status: 308, location: "/es" },

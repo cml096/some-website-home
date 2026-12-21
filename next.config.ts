@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   generateBuildId: async () => process.env.BRASA_BUILD_ID ?? null,
   experimental: {
     sri: { algorithm: "sha256" },
+    globalNotFound: true,
   },
   async headers() {
     return [
