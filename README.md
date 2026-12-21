@@ -44,6 +44,18 @@ of time.
 ~117 KB) and `assets/brasa-og-900.ttf` (static instance for the generated OG images) from a
 pinned google/fonts commit.
 
+## Font download
+
+`scripts/kit/build-kit.sh [version]` builds `dist/brasa.zip` for designers: the Fraunces subset
+renamed to Brasa as a variable TTF, five static TTFs (100/300/400/600/900 at opsz 72), the web
+woff2 + CSS, `OFL.txt` and a `FONTLOG.txt`. `scripts/kit/check_kit.py` checks names, axes,
+Spanish glyphs and the zip; CI runs both on every PR. The zip is reproducible (fixed font and zip
+timestamps).
+
+To publish a release, push a tag: `git tag v1.0.0 && git push origin v1.0.0`. The
+`Release font kit` workflow builds the kit and attaches `brasa.zip`; the site links to
+`releases/latest/download/brasa.zip`, so new releases need no site change.
+
 ## Deploy
 
 Vercel project `some-website-home`, Build Command `npm run build`, Node 24.x.

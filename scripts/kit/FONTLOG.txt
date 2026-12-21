@@ -1,0 +1,32 @@
+FONTLOG for Brasa
+=================
+
+Basic information
+-----------------
+Brasa is a modified version of Fraunces, licensed under the SIL Open Font
+License 1.1. Fraunces was designed by Phaedra Charles and Flavia Zimbardi
+(Undercase Type): https://github.com/undercasetype/Fraunces
+
+The source is the variable roman Fraunces[SOFT,WONK,opsz,wght].ttf from
+google/fonts at commit {COMMIT} (ofl/fraunces).
+
+Brasa is not endorsed by Undercase Type or the Fraunces Project Authors.
+Fraunces declares no Reserved Font Name.
+
+Changes from Fraunces
+---------------------
+- Glyph set reduced to {UNICODES}
+  (Basic Latin, Latin-1, general punctuation, euro).
+- Family renamed to Brasa in the font names; copyright, designer and
+  license records are unchanged.
+- Static fonts instanced at opsz 72, SOFT 0, WONK 0.
+- No italic: Fraunces Italic is not included.
+
+ChangeLog
+---------
+{VERSION}  First release.
+
+Acknowledgements
+----------------
+Glyph design: The Fraunces Project Authors.
+Subset and packaging: Cristóbal Montaño, https://some-website.dev

@@ -1,0 +1,27 @@
+name: Release font kit
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build and check the kit
+        run: scripts/kit/build-kit.sh "$GITHUB_REF_NAME"
+      - name: Publish the release with brasa.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/brasa.zip \
+            --title "Brasa $GITHUB_REF_NAME" \
+            --notes "Brasa: Fraunces (SIL OFL 1.1) subset for English and Spanish. Variable and static TTF, web woff2 + CSS, OFL.txt and FONTLOG.txt inside brasa.zip. Specimen: https://some-website.dev"
